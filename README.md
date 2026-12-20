@@ -36,14 +36,14 @@ Android 12 及以上需要在系统的“闹钟和提醒”页面允许本应用
 
 如果手机仍然没有提醒，需要检查本应用的通知权限、通知渠道是否被关闭，以及系统是否把应用设置为“强行停止”。强行停止应用后，Android 会暂停该应用的闹钟，重新打开应用即可恢复登记。
 
-手机处于静音或勿扰模式时，系统可能继续显示通知，但会抑制声音或振动。截图中右上角的铃铛斜杠图标表示当前处于这类模式。
+手机处于静音或勿扰模式时，系统可能继续显示通知，同时抑制声音或振动。
 
 ## 发布新版本
 
-Android 发版时同时递增 app/build.gradle 中的 versionCode 和 versionName，然后推送到 main。GitHub Actions 会构建并签名 APK，并用 v 加版本号创建 Release。可在 Actions 中手动重试，已发布的版本会跳过。发布签名通过 ANDROID_KEYSTORE_BASE64 和 ANDROID_KEYSTORE_PASSWORD 两个仓库 Secrets 注入，后续版本须使用同一份签名。
+Android 发版时同时递增 `app/build.gradle` 中的 `versionCode` 和 `versionName`，然后推送到 `main`。GitHub Actions 会构建并签名 APK，并用 `v` 加版本号创建 Release。可在 Actions 中手动重试，已发布的版本会跳过。发布签名通过 `ANDROID_KEYSTORE_BASE64` 和 `ANDROID_KEYSTORE_PASSWORD` 两个仓库 Secrets 注入，后续版本须使用同一份签名。
 
 ## iOS
 
-ios 目录包含 SwiftUI 项目，支持定点提醒、倒计时和 iOS 本地通知，要求 iOS 16 及以上。用 XcodeGen 在 ios 目录运行 xcodegen generate，再用 Xcode 打开生成的工程。GitHub Actions 会在 macOS 上验证模拟器构建。
+`ios` 目录包含 SwiftUI 项目，支持定点提醒、倒计时和 iOS 本地通知，要求 iOS 16 及以上。在该目录运行 `xcodegen generate`，再用 Xcode 打开生成的工程。GitHub Actions 会在 macOS 上验证模拟器构建。
 
 iOS 使用系统通知横幅和提示音。Android 版的跨应用常驻悬浮层和自定义振动时长在 iOS 上没有对应的公开 API。公开分发需通过 TestFlight 或 App Store。Ad Hoc 安装包仅适用于已登记的设备。
