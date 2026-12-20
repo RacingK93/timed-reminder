@@ -1,0 +1,11 @@
+.gradle/
+.idea/
+**/build/
+local.properties
+*.iml
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.ipa
+ios/TimedReminder.xcodeproj/

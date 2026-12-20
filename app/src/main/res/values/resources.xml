@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">定时提醒</string>
+    <string name="default_title">定时提醒</string>
+    <string name="channel_name">到点提醒</string>
+    <string name="channel_description">按设定时间提醒，支持提示音、振动、横幅、锁屏和角标</string>
+    <string name="notification_public_text">你有一条提醒到时间了</string>
+    <string name="reminder_content_title">提醒内容（可选）</string>
+    <string name="reminder_content_hint">例如：给妈妈打电话</string>
+    <string name="save_reminder">设置提醒</string>
+    <string name="edit_reminder">编辑提醒</string>
+    <string name="save_changes">保存修改</string>
+    <string name="edit_date">日期 %1$s</string>
+    <string name="edit_time">时间 %1$s</string>
+    <string name="reminder_updated">提醒已更新</string>
+    <string name="reminder_no_longer_pending">这条提醒已结束</string>
+    <string name="cancel_reminder">取消提醒</string>
+    <string name="reminder_saved">提醒已设置</string>
+    <string name="reminder_cancelled">提醒已取消</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">确定</string>
+    <string name="delete_record">删除记录</string>
+    <string name="delete_record_title">删除这条记录？</string>
+    <string name="delete_record_message">删除后无法恢复。</string>
+    <string name="record_deleted">记录已删除</string>
+    <string name="notification_time">计划时间 %1$s</string>
+    <string name="vibration_duration">振动时长</string>
+    <string name="vibration_duration_value">振动时长 · %1$d 秒</string>
+    <string name="vibration_seconds">%1$d 秒</string>
+    <string name="vibration_active">提醒正在振动</string>
+    <string name="vibration_service_channel">振动控制</string>
+    <string name="stop_vibration">停止振动</string>
+    <string name="banner_settings">横幅与通知设置</string>
+    <string name="banner_settings_hint">在系统的「到点提醒」通知类别中开启横幅（浮动通知）</string>
+    <string name="floating_permission">开启常驻悬浮提醒</string>
+    <string name="floating_permission_hint">允许应用显示在其他应用上层，提醒触发后会一直悬浮，直到你关闭</string>
+    <string name="floating_title">定时提醒</string>
+    <string name="close_floating">关闭悬浮提醒</string>
+    <string name="floating_service_channel">常驻悬浮提醒</string>
+    <string name="add_scheduled_reminder">指定时间提醒</string>
+    <string name="countdown_reminder">倒计时提醒</string>
+    <string name="start_countdown">开始倒计时</string>
+    <string name="countdown_hours">小时</string>
+    <string name="countdown_minutes">分钟</string>
+    <string name="countdown_pick_duration">请选择至少 1 分钟</string>
+    <string name="countdown_expected_time">预计 %1$s 提醒</string>
+    <string name="countdown_remaining">倒计时 · 剩余 %1$s</string>
+    <string name="countdown_due">倒计时 · 已到时间</string>
+    <string name="countdown_finished">倒计时 · 已提醒</string>
+    <string name="countdown_started">倒计时已开始</string>
+    <string name="future_time_required">请选择未来的时间</string>
+    <string name="exact_alarm_denied">请允许精确闹钟权限</string>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">#2849B6</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#F3F6FC</item>
+        <item name="android:statusBarColor">#F3F6FC</item>
+        <item name="android:navigationBarColor">#F3F6FC</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>
