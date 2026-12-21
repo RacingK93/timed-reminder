@@ -27,25 +27,24 @@ import java.util.Locale;
 public final class ReminderOverlayService extends Service {
     private static final String CHANNEL_ID = "floating_reminder_control";
     private static final String EXTRA_ID = "reminderId";
-    private static final String EXTRA_CONTENT = "reminderContent";
-    private static final String EXTRA_TIME = "reminderTime";
+    private static final String EXTRA_STOP = "stopVibration";
     private static final int NOTIFICATION_ID = 1003;
     private WindowManager windowManager;
     private LinearLayout overlay;
     private String reminderId;
 
-    static void showIfAllowed(Context context, Reminder reminder) {
-        if (Build.VERSION.SDK_INT < 23 || !Settings.canDrawOverlays(context)) {
-            return;
+    static boolean showIfAllowed(Context context, Reminder reminder, PendingIntent stop) {
+        if (!Settings.canDrawOverlays(context)) {
+            return false;
         }
         Intent intent = new Intent(context, ReminderOverlayService.class)
                 .putExtra(EXTRA_ID, reminder.id)
-                .putExtra(EXTRA_CONTENT, reminder.content)
-                .putExtra(EXTRA_TIME, reminder.time);
+                .putExtra(EXTRA_STOP, stop);
         try {
             context.startForegroundService(intent);
-        } catch (IllegalStateException ignored) {
-            // The regular notification remains available when the system denies the overlay service start.
+            return true;
+        } catch (IllegalStateException | SecurityException denied) {
+            return false;
         }
     }
 
@@ -62,11 +61,21 @@ public final class ReminderOverlayService extends Service {
             return START_NOT_STICKY;
         }
         reminderId = intent == null ? null : intent.getStringExtra(EXTRA_ID);
-        String content = intent == null ? "" : intent.getStringExtra(EXTRA_CONTENT);
-        long time = intent == null ? System.currentTimeMillis() : intent.getLongExtra(EXTRA_TIME, System.currentTimeMillis());
+        Reminder reminder = reminderId == null ? null : new ReminderStore(this).find(reminderId);
         startForeground(NOTIFICATION_ID, controlNotification());
         removeOverlay();
-        showOverlay(content, time);
+        if (reminder == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        boolean visible = Settings.canDrawOverlays(this) && showOverlay(reminder.content, reminder.time);
+        PendingIntent stop = Build.VERSION.SDK_INT >= 33
+                ? intent.getParcelableExtra(EXTRA_STOP, PendingIntent.class)
+                : intent.getParcelableExtra(EXTRA_STOP);
+        ReminderReceiver.postNotification(this, reminder, stop, visible);
+        if (!visible) {
+            stopSelf();
+        }
         return START_NOT_STICKY;
     }
 
@@ -85,7 +94,7 @@ public final class ReminderOverlayService extends Service {
         return builder.build();
     }
 
-    private void showOverlay(String content, long time) {
+    private boolean showOverlay(String content, long time) {
         int padding = dp(18);
         overlay = new LinearLayout(this);
         overlay.setOrientation(LinearLayout.VERTICAL);
@@ -131,8 +140,10 @@ public final class ReminderOverlayService extends Service {
         params.width = getResources().getDisplayMetrics().widthPixels - dp(24);
         try {
             windowManager.addView(overlay, params);
+            return true;
         } catch (WindowManager.BadTokenException | SecurityException denied) {
-            stopSelf();
+            overlay = null;
+            return false;
         }
     }
 

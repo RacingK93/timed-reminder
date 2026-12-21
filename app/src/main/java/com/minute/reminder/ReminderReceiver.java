@@ -21,6 +21,7 @@ import java.util.Locale;
 public class ReminderReceiver extends BroadcastReceiver {
     private static final int REQUEST_CODE = 41;
     private static final int NOTIFICATION_ID = 1001;
+    private static final String OVERLAY_NOTIFICATION_CHANNEL = "reminder_overlay_notifications";
     private static final String ACTION_SHOW = "com.minute.reminder.SHOW";
     static final String ACTION_STOP_VIBRATION = "com.minute.reminder.STOP_VIBRATION";
 
@@ -88,17 +89,40 @@ public class ReminderReceiver extends BroadcastReceiver {
     private static void notify(Context context, Reminder reminder) {
         createNotificationChannel(context);
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
+        NotificationChannel alertChannel = notifications.getNotificationChannel(MainActivity.CHANNEL_ID);
+        PendingIntent stop = ReminderVibrationService.startForReminder(context, alertChannel, reminder);
+        if (!ReminderOverlayService.showIfAllowed(context, reminder, stop)) {
+            postNotification(context, reminder, stop, false);
+        }
+    }
+
+    static void postNotification(Context context, Reminder reminder, PendingIntent stop, boolean overlayVisible) {
+        NotificationManager notifications = context.getSystemService(NotificationManager.class);
+        NotificationChannel alertChannel = notifications.getNotificationChannel(MainActivity.CHANNEL_ID);
+        String channelId = MainActivity.CHANNEL_ID;
+        if (overlayVisible && alertChannel.getImportance() > NotificationManager.IMPORTANCE_DEFAULT) {
+            channelId = OVERLAY_NOTIFICATION_CHANNEL;
+            if (notifications.getNotificationChannel(channelId) == null) {
+                NotificationChannel channel = new NotificationChannel(channelId,
+                        context.getString(R.string.overlay_notification_channel), NotificationManager.IMPORTANCE_DEFAULT);
+                channel.setSound(alertChannel.getSound(), alertChannel.getAudioAttributes());
+                channel.setVibrationPattern(alertChannel.getVibrationPattern());
+                channel.enableVibration(alertChannel.shouldVibrate());
+                channel.setShowBadge(alertChannel.canShowBadge());
+                notifications.createNotificationChannel(channel);
+            }
+        }
         String genericText = context.getString(R.string.notification_public_text);
         String text = reminder.content.isEmpty() ? genericText : reminder.content;
         String title = context.getString(R.string.default_title);
         String formattedTime = new SimpleDateFormat("HH:mm", Locale.CHINA).format(new Date(reminder.time));
 
-        Notification publicVersion = new Notification.Builder(context, MainActivity.CHANNEL_ID)
+        Notification publicVersion = new Notification.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(genericText)
                 .build();
-        Notification.Builder builder = new Notification.Builder(context, MainActivity.CHANNEL_ID)
+        Notification.Builder builder = new Notification.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -109,13 +133,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setContentIntent(openApp(context))
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setPublicVersion(publicVersion);
-        NotificationChannel alertChannel = notifications.getNotificationChannel(MainActivity.CHANNEL_ID);
-        PendingIntent stop = ReminderVibrationService.startForReminder(context, alertChannel, reminder);
         if (stop != null) {
             builder.addAction(new Notification.Action.Builder(null, context.getString(R.string.stop_vibration), stop).build());
         }
         notifications.notify(reminder.id, NOTIFICATION_ID, builder.build());
-        ReminderOverlayService.showIfAllowed(context, reminder);
     }
 
     static void restore(Context context, ReminderStore store) {

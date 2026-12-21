@@ -37,6 +37,7 @@
     <string name="floating_title">定时提醒</string>
     <string name="close_floating">关闭悬浮提醒</string>
     <string name="floating_service_channel">常驻悬浮提醒</string>
+    <string name="overlay_notification_channel">悬浮提醒的通知栏记录</string>
     <string name="add_scheduled_reminder">指定时间提醒</string>
     <string name="countdown_reminder">倒计时提醒</string>
     <string name="start_countdown">开始倒计时</string>
