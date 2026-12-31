@@ -31,23 +31,18 @@ public final class ReminderVibrationService extends Service {
     private Vibrator vibrator;
     private static String activeReminderId;
 
-    static PendingIntent startForReminder(Context context, NotificationChannel alertChannel, Reminder reminder) {
-        NotificationManager notifications = context.getSystemService(NotificationManager.class);
+    static void startForReminder(Context context, Reminder reminder) {
         Vibrator motor = getVibrator(context);
-        if (!notifications.areNotificationsEnabled()
-                || alertChannel == null || alertChannel.getImportance() < NotificationManager.IMPORTANCE_DEFAULT
-                || !alertChannel.shouldVibrate() || motor == null || !motor.hasVibrator()) {
-            return null;
+        if (motor == null || !motor.hasVibrator()) {
+            return;
         }
 
         try {
             context.startForegroundService(new Intent(context, ReminderVibrationService.class)
                     .putExtra(EXTRA_SECONDS, reminder.vibrationSeconds)
                     .putExtra(EXTRA_REMINDER_ID, reminder.id));
-            return stopAction(context, reminder.id);
         } catch (IllegalStateException | SecurityException unavailable) {
             Log.w("TimedReminder", "Could not start the vibration service", unavailable);
-            return null;
         }
     }
 
@@ -95,13 +90,11 @@ public final class ReminderVibrationService extends Service {
         }
         activeReminderId = reminderId;
         int cycles = Math.min(Reminder.MAX_VIBRATION_SECONDS, seconds);
-        long[] timings = new long[cycles * 2 + 1];
-        for (int i = 1; i < timings.length; i += 2) {
-            timings[i] = PULSE_MS;
-            timings[i + 1] = PAUSE_MS;
-        }
+        // Keep the waveform repeating and stop it from the service after the selected duration.
+        // This avoids relying on the system reminder channel's one-shot vibration pattern.
+        long[] timings = {0, PULSE_MS, PAUSE_MS};
         AudioAttributes alarm = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build();
-        vibrator.vibrate(VibrationEffect.createWaveform(timings, -1), alarm);
+        vibrator.vibrate(VibrationEffect.createWaveform(timings, 0), alarm);
         handler.removeCallbacks(finishVibration);
         handler.postDelayed(finishVibration, cycles * (PULSE_MS + PAUSE_MS));
         return START_NOT_STICKY;

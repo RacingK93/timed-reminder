@@ -27,19 +27,17 @@ import java.util.Locale;
 public final class ReminderOverlayService extends Service {
     private static final String CHANNEL_ID = "floating_reminder_control";
     private static final String EXTRA_ID = "reminderId";
-    private static final String EXTRA_STOP = "stopVibration";
     private static final int NOTIFICATION_ID = 1003;
     private WindowManager windowManager;
     private LinearLayout overlay;
     private String reminderId;
 
-    static boolean showIfAllowed(Context context, Reminder reminder, PendingIntent stop) {
+    static boolean showIfAllowed(Context context, Reminder reminder) {
         if (!Settings.canDrawOverlays(context)) {
             return false;
         }
         Intent intent = new Intent(context, ReminderOverlayService.class)
-                .putExtra(EXTRA_ID, reminder.id)
-                .putExtra(EXTRA_STOP, stop);
+                .putExtra(EXTRA_ID, reminder.id);
         try {
             context.startForegroundService(intent);
             return true;
@@ -69,10 +67,6 @@ public final class ReminderOverlayService extends Service {
             return START_NOT_STICKY;
         }
         boolean visible = Settings.canDrawOverlays(this) && showOverlay(reminder.content, reminder.time);
-        PendingIntent stop = Build.VERSION.SDK_INT >= 33
-                ? intent.getParcelableExtra(EXTRA_STOP, PendingIntent.class)
-                : intent.getParcelableExtra(EXTRA_STOP);
-        ReminderReceiver.postNotification(this, reminder, stop, visible);
         if (!visible) {
             stopSelf();
         }

@@ -1,12 +1,9 @@
 package com.minute.reminder;
 
-import android.Manifest;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
-import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -40,7 +37,6 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends android.app.Activity {
-    static final String CHANNEL_ID = "reminders_v2";
     private static final int REQUEST_EXACT_ALARM = 9;
     private static final int[] VIBRATION_SECONDS = {5, 15, Reminder.DEFAULT_VIBRATION_SECONDS, Reminder.MAX_VIBRATION_SECONDS};
     private final int blue = Color.rgb(40, 73, 182);
@@ -73,10 +69,6 @@ public class MainActivity extends android.app.Activity {
             draftContent = state.getString("draftContent");
             draftId = state.getString("draftId");
             draftVibrationSeconds = state.getInt("draftVibrationSeconds", Reminder.DEFAULT_VIBRATION_SECONDS);
-        }
-        ReminderReceiver.createNotificationChannel(this);
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 8);
         }
         buildScreen();
     }
@@ -516,13 +508,7 @@ public class MainActivity extends android.app.Activity {
             toast(R.string.floating_permission_hint);
             return;
         }
-        boolean enabled = getSystemService(NotificationManager.class).areNotificationsEnabled();
-        Intent settings = new Intent(enabled ? Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS
-                : Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-        if (enabled) {
-            settings.putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL_ID);
-        }
-        startActivity(settings);
+        toast(R.string.floating_permission_enabled);
     }
 
     private android.graphics.drawable.GradientDrawable round(int color, int radius) { android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); return d; }

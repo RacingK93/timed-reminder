@@ -3,7 +3,7 @@
     <string name="app_name">定时提醒</string>
     <string name="default_title">定时提醒</string>
     <string name="channel_name">到点提醒</string>
-    <string name="channel_description">按设定时间提醒，支持提示音、振动、横幅、锁屏和角标</string>
+    <string name="channel_description">应用服务运行状态</string>
     <string name="notification_public_text">你有一条提醒到时间了</string>
     <string name="reminder_content_title">提醒内容（可选）</string>
     <string name="reminder_content_hint">例如：给妈妈打电话</string>
@@ -30,10 +30,11 @@
     <string name="vibration_active">提醒正在振动</string>
     <string name="vibration_service_channel">振动控制</string>
     <string name="stop_vibration">停止振动</string>
-    <string name="banner_settings">横幅与通知设置</string>
-    <string name="banner_settings_hint">在系统的「到点提醒」通知类别中开启横幅（浮动通知）</string>
+    <string name="banner_settings">悬浮横幅设置</string>
+    <string name="banner_settings_hint">开启权限后，提醒会显示应用自己的悬浮横幅并持续振动</string>
     <string name="floating_permission">开启常驻悬浮提醒</string>
     <string name="floating_permission_hint">允许应用显示在其他应用上层，提醒触发后会一直悬浮，直到你关闭</string>
+    <string name="floating_permission_enabled">应用悬浮横幅权限已开启</string>
     <string name="floating_title">定时提醒</string>
     <string name="close_floating">关闭悬浮提醒</string>
     <string name="floating_service_channel">常驻悬浮提醒</string>

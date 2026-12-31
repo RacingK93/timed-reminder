@@ -1,9 +1,6 @@
 package com.minute.reminder;
 
 import android.app.AlarmManager;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -12,16 +9,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 import java.util.Collections;
-import java.util.Locale;
 
 public class ReminderReceiver extends BroadcastReceiver {
     private static final int REQUEST_CODE = 41;
-    private static final int NOTIFICATION_ID = 1001;
-    private static final String OVERLAY_NOTIFICATION_CHANNEL = "reminder_overlay_notifications";
     private static final String ACTION_SHOW = "com.minute.reminder.SHOW";
     static final String ACTION_STOP_VIBRATION = "com.minute.reminder.STOP_VIBRATION";
 
@@ -74,69 +66,11 @@ public class ReminderReceiver extends BroadcastReceiver {
                 reminder.countdown));
     }
 
-    static void createNotificationChannel(Context context) {
-        NotificationManager notifications = context.getSystemService(NotificationManager.class);
-        if (notifications.getNotificationChannel(MainActivity.CHANNEL_ID) == null) {
-            NotificationChannel channel = new NotificationChannel(MainActivity.CHANNEL_ID,
-                    context.getString(R.string.channel_name), NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription(context.getString(R.string.channel_description));
-            channel.setVibrationPattern(new long[]{0, 450, 220, 450, 220, 700});
-            channel.setShowBadge(true);
-            notifications.createNotificationChannel(channel);
-        }
-    }
-
     private static void notify(Context context, Reminder reminder) {
-        createNotificationChannel(context);
-        NotificationManager notifications = context.getSystemService(NotificationManager.class);
-        NotificationChannel alertChannel = notifications.getNotificationChannel(MainActivity.CHANNEL_ID);
-        PendingIntent stop = ReminderVibrationService.startForReminder(context, alertChannel, reminder);
-        if (!ReminderOverlayService.showIfAllowed(context, reminder, stop)) {
-            postNotification(context, reminder, stop, false);
+        ReminderVibrationService.startForReminder(context, reminder);
+        if (!ReminderOverlayService.showIfAllowed(context, reminder)) {
+            Log.w("TimedReminder", "Floating reminder could not be shown because overlay permission is unavailable");
         }
-    }
-
-    static void postNotification(Context context, Reminder reminder, PendingIntent stop, boolean overlayVisible) {
-        NotificationManager notifications = context.getSystemService(NotificationManager.class);
-        NotificationChannel alertChannel = notifications.getNotificationChannel(MainActivity.CHANNEL_ID);
-        String channelId = MainActivity.CHANNEL_ID;
-        if (overlayVisible && alertChannel.getImportance() > NotificationManager.IMPORTANCE_DEFAULT) {
-            channelId = OVERLAY_NOTIFICATION_CHANNEL;
-            if (notifications.getNotificationChannel(channelId) == null) {
-                NotificationChannel channel = new NotificationChannel(channelId,
-                        context.getString(R.string.overlay_notification_channel), NotificationManager.IMPORTANCE_DEFAULT);
-                channel.setSound(alertChannel.getSound(), alertChannel.getAudioAttributes());
-                channel.setVibrationPattern(alertChannel.getVibrationPattern());
-                channel.enableVibration(alertChannel.shouldVibrate());
-                channel.setShowBadge(alertChannel.canShowBadge());
-                notifications.createNotificationChannel(channel);
-            }
-        }
-        String genericText = context.getString(R.string.notification_public_text);
-        String text = reminder.content.isEmpty() ? genericText : reminder.content;
-        String title = context.getString(R.string.default_title);
-        String formattedTime = new SimpleDateFormat("HH:mm", Locale.CHINA).format(new Date(reminder.time));
-
-        Notification publicVersion = new Notification.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(title)
-                .setContentText(genericText)
-                .build();
-        Notification.Builder builder = new Notification.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text))
-                .setSubText(formattedTime)
-                .setCategory(Notification.CATEGORY_ALARM)
-                .setAutoCancel(true)
-                .setContentIntent(openApp(context))
-                .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setPublicVersion(publicVersion);
-        if (stop != null) {
-            builder.addAction(new Notification.Action.Builder(null, context.getString(R.string.stop_vibration), stop).build());
-        }
-        notifications.notify(reminder.id, NOTIFICATION_ID, builder.build());
     }
 
     static void restore(Context context, ReminderStore store) {
@@ -182,7 +116,6 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     static void dismissNotification(Context context, String id) {
         ReminderVibrationService.stopForReminder(context, id);
-        context.getSystemService(NotificationManager.class).cancel(id, NOTIFICATION_ID);
     }
 
     private static void cancelAlarm(Context context, Intent intent) {
