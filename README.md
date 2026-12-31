@@ -41,6 +41,12 @@ Android 12 及以上需要在系统的“闹钟和提醒”页面允许本应用
 
 Android 发版时同时递增 `app/build.gradle` 中的 `versionCode` 和 `versionName`，然后推送到 `main`。GitHub Actions 会构建并签名 APK，并用 `v` 加版本号创建 Release。可在 Actions 中手动重试，已发布的版本会跳过。发布签名通过 `ANDROID_KEYSTORE_BASE64` 和 `ANDROID_KEYSTORE_PASSWORD` 两个仓库 Secrets 注入，后续版本须使用同一份签名。
 
+## 智能手表同步
+
+Android 版本会发布一条低重要性通知给系统和手表配套应用。手机不会显示系统横幅，也不会因为这条通知额外振动。需要在 Android 13 及以上允许通知权限，并在手表配套应用中开启本应用的通知同步。
+
+应用自己的悬浮横幅只负责手机显示，无法直接控制不同品牌的手表。手表是否振动取决于手表系统、配套应用的通知同步设置、蓝牙连接和厂商的后台策略。Wear OS 等支持标准通知镜像的设备可以使用这条通知同步。若品牌手表不支持该通知桥接，需要接入厂商 SDK 或单独开发手表端应用。
+
 ## iOS
 
 `ios` 目录包含 SwiftUI 项目，支持定点提醒、倒计时和 iOS 本地通知，要求 iOS 16 及以上。在该目录运行 `xcodegen generate`，再用 Xcode 打开生成的工程。GitHub Actions 会在 macOS 上验证模拟器构建。

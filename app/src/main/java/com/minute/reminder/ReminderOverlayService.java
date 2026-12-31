@@ -78,7 +78,8 @@ public final class ReminderOverlayService extends Service {
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(getString(R.string.floating_title))
                 .setContentText(getString(R.string.close_floating))
-                .setOngoing(true);
+                .setOngoing(true)
+                .setLocalOnly(true);
         if (reminderId != null) {
             Intent close = new Intent(this, ReminderOverlayService.class).setAction("close")
                     .putExtra(EXTRA_ID, reminderId);

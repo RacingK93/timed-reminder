@@ -76,7 +76,8 @@ public final class ReminderVibrationService extends Service {
         Notification.Builder notification = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(getString(R.string.vibration_active))
-                .setOngoing(true);
+                .setOngoing(true)
+                .setLocalOnly(true);
         if (reminderId != null) {
             notification.addAction(new Notification.Action.Builder(null, getString(R.string.stop_vibration),
                     stopAction(this, reminderId)).build());

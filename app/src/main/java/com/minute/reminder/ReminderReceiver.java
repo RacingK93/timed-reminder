@@ -1,6 +1,9 @@
 package com.minute.reminder;
 
 import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -14,6 +17,8 @@ import java.util.Collections;
 
 public class ReminderReceiver extends BroadcastReceiver {
     private static final int REQUEST_CODE = 41;
+    private static final int WATCH_NOTIFICATION_ID = 1001;
+    private static final String WATCH_CHANNEL_ID = "reminder_watch_sync";
     private static final String ACTION_SHOW = "com.minute.reminder.SHOW";
     static final String ACTION_STOP_VIBRATION = "com.minute.reminder.STOP_VIBRATION";
 
@@ -67,10 +72,42 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static void notify(Context context, Reminder reminder) {
+        postWatchNotification(context, reminder);
         ReminderVibrationService.startForReminder(context, reminder);
         if (!ReminderOverlayService.showIfAllowed(context, reminder)) {
             Log.w("TimedReminder", "Floating reminder could not be shown because overlay permission is unavailable");
         }
+    }
+
+    private static void postWatchNotification(Context context, Reminder reminder) {
+        NotificationManager notifications = context.getSystemService(NotificationManager.class);
+        if (!notifications.areNotificationsEnabled()) {
+            Log.w("TimedReminder", "Notification permission is disabled, watch synchronization is unavailable");
+            return;
+        }
+        if (notifications.getNotificationChannel(WATCH_CHANNEL_ID) == null) {
+            NotificationChannel channel = new NotificationChannel(WATCH_CHANNEL_ID,
+                    context.getString(R.string.watch_notification_channel), NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription(context.getString(R.string.watch_notification_channel_description));
+            channel.setSound(null, null);
+            channel.enableVibration(false);
+            channel.setShowBadge(false);
+            notifications.createNotificationChannel(channel);
+        }
+        String text = reminder.content.isEmpty()
+                ? context.getString(R.string.notification_public_text) : reminder.content;
+        Notification notification = new Notification.Builder(context, WATCH_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.default_title))
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setContentIntent(openApp(context))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setLocalOnly(false)
+                .build();
+        notifications.notify(reminder.id, WATCH_NOTIFICATION_ID, notification);
     }
 
     static void restore(Context context, ReminderStore store) {
@@ -116,6 +153,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     static void dismissNotification(Context context, String id) {
         ReminderVibrationService.stopForReminder(context, id);
+        context.getSystemService(NotificationManager.class).cancel(id, WATCH_NOTIFICATION_ID);
     }
 
     private static void cancelAlarm(Context context, Intent intent) {

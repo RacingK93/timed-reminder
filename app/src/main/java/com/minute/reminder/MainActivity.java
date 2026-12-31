@@ -1,9 +1,12 @@
 package com.minute.reminder;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -70,7 +73,15 @@ public class MainActivity extends android.app.Activity {
             draftId = state.getString("draftId");
             draftVibrationSeconds = state.getInt("draftVibrationSeconds", Reminder.DEFAULT_VIBRATION_SECONDS);
         }
+        requestNotificationPermissionForWatch();
         buildScreen();
+    }
+
+    private void requestNotificationPermissionForWatch() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 8);
+        }
     }
 
     @Override protected void onResume() {
@@ -506,6 +517,11 @@ public class MainActivity extends android.app.Activity {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + getPackageName())));
             toast(R.string.floating_permission_hint);
+            return;
+        }
+        if (!getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
             return;
         }
         toast(R.string.floating_permission_enabled);

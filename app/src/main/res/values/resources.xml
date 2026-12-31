@@ -5,6 +5,8 @@
     <string name="channel_name">到点提醒</string>
     <string name="channel_description">应用服务运行状态</string>
     <string name="notification_public_text">你有一条提醒到时间了</string>
+    <string name="watch_notification_channel">手表提醒同步</string>
+    <string name="watch_notification_channel_description">将到点提醒同步到已连接的智能手表，手机不弹出横幅</string>
     <string name="reminder_content_title">提醒内容（可选）</string>
     <string name="reminder_content_hint">例如：给妈妈打电话</string>
     <string name="save_reminder">设置提醒</string>
